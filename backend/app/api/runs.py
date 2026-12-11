@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app import database
 from app.database import get_db
-from app.engine import execute_run, summarize
+from app.engine import default_monitor_factory, execute_run, summarize
 from app.models import ModelConfig, Run, TestSuite
 from app.schemas import ResultOut, RunIn, RunOut
 
@@ -27,7 +27,7 @@ def _run_in_background(run_id: int, model_ids: list[int]):
     try:
         run = db.get(Run, run_id)
         mcs = [db.get(ModelConfig, i) for i in model_ids]
-        execute_run(db, run, mcs)
+        execute_run(db, run, mcs, monitor_factory=default_monitor_factory())
     finally:
         db.close()
 

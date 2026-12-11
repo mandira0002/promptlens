@@ -21,7 +21,7 @@ def test_suite_crud_and_run(client, monkeypatch):
     import app.engine as engine
     orig = engine.execute_run
     monkeypatch.setattr("app.api.runs.execute_run",
-                        lambda db, run, mcs: orig(db, run, mcs, lambda p: EchoConnector()))
+                        lambda db, run, mcs, **kw: orig(db, run, mcs, lambda p: EchoConnector()))
 
     r = client.post("/runs", json={"suite_id": suite["id"], "models": [{"provider": "ollama", "name": "qwen2.5:0.5b"}]})
     assert r.status_code == 202

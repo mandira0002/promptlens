@@ -14,6 +14,8 @@ class Settings:
     # Ollama on the Pi listens on localhost only; reach it through an SSH tunnel:
     #   ssh -N -L 11434:localhost:11434 mandiragutta@100.76.224.106
     ollama_url: str = os.getenv("OLLAMA_URL", "http://localhost:11434")
+    # SSH target for sampling Pi CPU/memory/temperature during runs, e.g. user@100.x.y.z (optional)
+    pi_ssh_host: str | None = os.getenv("PI_SSH_HOST") or None
     request_timeout_s: float = float(os.getenv("REQUEST_TIMEOUT_S", "300"))
 
 
