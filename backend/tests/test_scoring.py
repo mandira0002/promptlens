@@ -15,6 +15,7 @@ def test_exact_match(resp, exp, want):
 def test_contains_keywords_partial():
     assert contains_keywords("It controls the Temperature.", "temperature, heat") == 0.5
     assert contains_keywords("anything", "") == 0.0
+    assert contains_keywords("It has four cores.", "quad|four") == 1.0
 
 
 def test_json_valid_plain_and_fenced():

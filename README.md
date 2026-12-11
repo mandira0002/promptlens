@@ -96,20 +96,36 @@ To revoke it: delete the `promptlens-docker` line from `~/.ssh/authorized_keys` 
 `llm_judge` cases are graded by a cloud model (`JUDGE_MODEL`, default `gpt-4o-mini`) when `OPENAI_API_KEY`
 is set. Without a key they are left unscored and excluded from averages.
 
-## Results: Raspberry Pi 3B+, qwen2.5:0.5b (60 prompts, Pi metrics on)
+## Results: Raspberry Pi 3B+ (qwen2.5:0.5b) vs cloud (gpt-4o-mini)
 
-| Suite | Passed | Avg score | p50 latency | p95 latency | Tokens/s | Pi CPU avg | Pi temp peak | Pi mem peak |
+60 prompts, both models on the same run, Pi metrics on, `llm_judge` cases graded by gpt-4o-mini.
+Cloud cost uses list prices of $0.15 / $0.60 per million input / output tokens.
+
+| Suite | Model | Passed | Avg score | p50 latency | p95 latency | Tokens/s | USD / 1k prompts | Pi temp peak |
 |---|---|---|---|---|---|---|---|---|
-| edge-basics | 16/20 | 0.83 | 2.2 s | 6.2 s | 7.4 | 95 % | 69.3 °C | 850 MB |
-| extraction-json | 12/20 | 0.77 | 10.1 s | 11.6 s | 4.7 | 99 % | 81.1 °C | 866 MB |
-| grounded-qa | 15/16 scored | 0.94 | 6.3 s | 10.9 s | 4.8 | 99 % | 82.7 °C | 871 MB |
+| edge-basics | Pi · qwen2.5:0.5b | 16/20 | 0.83 | 2.4 s | 10.0 s | 7.4 | $0 | 76.3 °C |
+| | Cloud · gpt-4o-mini | 19/20 | 0.98 | 0.7 s | 1.4 s | — | $0.009 | — |
+| extraction-json | Pi · qwen2.5:0.5b | 10/20 | 0.72 | 10.8 s | 13.6 s | 4.4 | $0 | 83.8 °C |
+| | Cloud · gpt-4o-mini | 20/20 | 1.00 | 0.9 s | 1.1 s | — | $0.024 | — |
+| grounded-qa | Pi · qwen2.5:0.5b | 18/20 | 0.93 | 7.4 s | 12.3 s | 4.3 | $0 | 84.4 °C |
+| | Cloud · gpt-4o-mini | 20/20 | 1.00 | 0.7 s | 0.9 s | — | $0.014 | — |
 
-Cost is $0 for every on-device run. Findings:
+Tokens/s is only measured on the Pi (Ollama reports it); cloud latency includes the network round trip.
 
-- **Grounded answers are the strength** (0.94): when the facts are in the prompt, the 0.5B model rarely misses.
-- **JSON extraction is the weak spot** (0.77): it nearly always returns valid JSON, but often writes numbers as
-  strings (`"41"` instead of `41`) and sometimes copies the wrong span (`"plan": "Subscription plan Pro"`).
-- **Yes/no facts are unreliable:** it answered "Yes" to both "Is water boiling at 50 °C at sea level?" and
-  "Does a week have eight days?", and "Yes" to whether a warranty that excludes water damage covers it.
-- **Heat:** sustained load pushes the SoC past 80 °C, well above the ~60 °C point where the Pi 3B+ starts
-  throttling. For these runs I let the Pi cool below 70 °C between suites; a heatsink or fan is recommended.
+### Where each wins
+
+- **Cloud wins on quality and speed everywhere.** gpt-4o-mini passed 59/60 and answered in under 1.5 s;
+  the Pi took 2–14 s per answer.
+- **The gap is smallest on grounded Q&A** (0.93 vs 1.00): when the facts are in the prompt, the 0.5B model is
+  nearly as good. That is the best fit for on-device use.
+- **The gap is largest on JSON extraction** (0.72 vs 1.00): the Pi model returns valid JSON but writes numbers
+  as strings (`"41"` instead of `41`) and sometimes copies the wrong span (`"plan": "Subscription plan Pro"`).
+- **Yes/no facts are the Pi's other weakness:** it answered "Yes" to water boiling at 50 °C, a week having
+  eight days, and a warranty covering water damage it excludes.
+- **The Pi wins on cost and privacy:** $0 per prompt and no data leaves the device. The cloud is still cheap:
+  about 1–2.5 cents per 1,000 prompts at these prompt sizes.
+- **Heat is a real constraint:** sustained load pushes the Pi past 80 °C, well above the ~60 °C point where
+  the 3B+ starts throttling. For these runs I let it cool below 70 °C between suites; a heatsink or fan is
+  recommended.
+
+Fixing a test case? Update `backend/seeds/*.json`, run `python seed.py`, then `POST /runs/{id}/rescore`.

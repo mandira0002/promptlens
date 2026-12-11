@@ -12,12 +12,13 @@ def exact_match(response: str, expected: str) -> float:
 
 
 def contains_keywords(response: str, expected: str) -> float:
-    """`expected` is a comma-separated keyword list; score = fraction found (case-insensitive)."""
+    """`expected` is a comma-separated keyword list; score = fraction found (case-insensitive).
+    A keyword can list alternatives with `|`, e.g. "quad|four"."""
     keywords = [k.strip().lower() for k in expected.split(",") if k.strip()]
     if not keywords:
         return 0.0
     text = response.lower()
-    return sum(k in text for k in keywords) / len(keywords)
+    return sum(any(alt.strip() in text for alt in k.split("|")) for k in keywords) / len(keywords)
 
 
 def _extract_json(text: str):

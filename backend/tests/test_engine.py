@@ -52,3 +52,17 @@ def test_execute_run_scores_costs_and_errors(db):
     assert summary["fake:m"]["avg_score"] == 0.5
     assert summary["fake:m"]["avg_tokens_per_s"] == 5.0
     assert summary["down:cloud"]["errors"] == 2 and summary["down:cloud"]["avg_score"] is None
+
+
+def test_rescore_uses_updated_expected(db):
+    from app.engine import rescore_run
+
+    run, good, bad = _setup(db)
+    fake = FakeConnector({"p1": "Yes", "p2": '{"a": 1}'})
+    execute_run(db, run, [good], lambda p: fake)
+    assert [r.score for r in run.results] == [1.0, 1.0]
+    case = db.get(TestCase, run.results[0].test_case_id)
+    case.expected = "no"
+    db.commit()
+    rescore_run(db, run)
+    assert [r.score for r in run.results] == [0.0, 1.0]

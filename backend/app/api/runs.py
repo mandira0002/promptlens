@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app import database
 from app.database import get_db
-from app.engine import default_monitor_factory, execute_run, summarize
+from app.engine import default_monitor_factory, execute_run, rescore_run, summarize
 from app.models import ModelConfig, Run, TestSuite
 from app.schemas import ResultOut, RunIn, RunOut
 
@@ -70,3 +70,13 @@ def get_run(run_id: int, db: Session = Depends(get_db)):
     if not run:
         raise HTTPException(404, "Run not found")
     return to_out(run)
+
+
+@router.post("/{run_id}/rescore", response_model=RunOut)
+def rescore(run_id: int, db: Session = Depends(get_db)):
+    run = db.get(Run, run_id)
+    if not run:
+        raise HTTPException(404, "Run not found")
+    if run.status not in ("done", "failed"):
+        raise HTTPException(409, "Run is still in progress")
+    return to_out(rescore_run(db, run))

@@ -26,3 +26,20 @@ def test_seed_is_idempotent(session_factory):
         from app.models import TestCase
 
         assert db.query(TestCase).count() == 60
+
+
+def test_seed_updates_changed_expected(session_factory, tmp_path, monkeypatch):
+    import json as _json
+
+    f = tmp_path / "s.json"
+    f.write_text(_json.dumps({"name": "x", "description": "", "cases": [
+        {"prompt": "p", "expected": "a", "scoring_method": "exact_match"}]}))
+    monkeypatch.setattr(seed_module, "SEEDS", tmp_path)
+    seed_module.seed()
+    f.write_text(_json.dumps({"name": "x", "description": "", "cases": [
+        {"prompt": "p", "expected": "b", "scoring_method": "exact_match"}]}))
+    seed_module.seed()
+    with session_factory() as db:
+        from app.models import TestCase
+
+        assert [c.expected for c in db.query(TestCase).all()] == ["b"]

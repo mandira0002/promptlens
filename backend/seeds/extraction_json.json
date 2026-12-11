@@ -14,7 +14,7 @@
     },
     {
       "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"order_id\", \"carrier\". Use numbers for numeric values.\nText: Order #4471 shipped via UPS on May 2.",
-      "expected": "{\"order_id\": \"4471\", \"carrier\": \"UPS\"}",
+      "expected": "{\"order_id\": 4471, \"carrier\": \"UPS\"}",
       "scoring_method": "json_valid"
     },
     {
@@ -24,7 +24,7 @@
     },
     {
       "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"day\", \"time\", \"room\". Use numbers for numeric values.\nText: Meeting with the design team on Friday at 3 PM in Room 12.",
-      "expected": "{\"day\": \"Friday\", \"time\": \"3 PM\", \"room\": \"12\"}",
+      "expected": "{\"day\": \"Friday\", \"time\": \"3 PM\", \"room\": 12}",
       "scoring_method": "json_valid"
     },
     {

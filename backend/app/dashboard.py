@@ -68,7 +68,7 @@ def build_charts(summary: list[dict], results: list, cases: dict[int, TestCase])
         marker=dict(size=16, color=colors),
     ))
     f.update_layout(title="Quality vs cost", xaxis_title="USD per 1,000 prompts", yaxis_title="avg score",
-                    yaxis_range=[0, 1.15], xaxis_range=[-0.15 * xmax, 1.25 * xmax])
+                    yaxis_range=[0, 1.15], xaxis_range=[-0.15 * xmax, 1.6 * xmax])
     figs.append(f)
 
     device = [r for r in results if r.device_metrics.get("temp_c_peak") is not None]

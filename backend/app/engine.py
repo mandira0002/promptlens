@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.connectors import Connector, ConnectorUnavailable, get_connector
-from app.models import ModelConfig, Result, Run, TestSuite
+from app.models import ModelConfig, Result, Run, TestCase, TestSuite
 from app.pi_metrics import PiMonitor
 from app.scoring import score
 
@@ -71,6 +71,17 @@ def execute_run(
     finally:
         run.finished_at = datetime.now(timezone.utc)
         db.commit()
+    return run
+
+
+def rescore_run(db: Session, run: Run) -> Run:
+    """Re-apply current scorers (and expected answers) to a finished run's stored responses.
+    Useful after fixing a test case or adding an OpenAI key for llm_judge cases."""
+    for r in run.results:
+        if r.error is None:
+            case = db.get(TestCase, r.test_case_id)
+            r.score = score(case.scoring_method, r.response, case.expected, prompt=case.prompt)
+    db.commit()
     return run
 
 

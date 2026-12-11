@@ -1,6 +1,7 @@
 """Load every suite in seeds/*.json into the database: `python seed.py` (from backend/).
 
-Existing suites are kept; cases whose prompt is not in the suite yet are added.
+Existing suites are kept: new prompts are added, and changed expected answers or scoring methods are updated.
+Re-score old runs afterwards with POST /runs/{id}/rescore.
 """
 import json
 from pathlib import Path
@@ -19,11 +20,18 @@ def seed_file(db, path: Path) -> TestSuite:
     if not suite:
         suite = TestSuite(name=data["name"], description=data["description"])
         db.add(suite)
-    have = {c.prompt for c in suite.cases}
-    new = [TestCase(**c) for c in data["cases"] if c["prompt"] not in have]
+    have = {c.prompt: c for c in suite.cases}
+    new, updated = [], 0
+    for c in data["cases"]:
+        existing = have.get(c["prompt"])
+        if existing is None:
+            new.append(TestCase(**c))
+        elif (existing.expected, existing.scoring_method) != (c["expected"], c["scoring_method"]):
+            existing.expected, existing.scoring_method = c["expected"], c["scoring_method"]
+            updated += 1
     suite.cases.extend(new)
     db.commit()
-    print(f"Suite '{suite.name}' (id={suite.id}): {len(suite.cases)} cases, {len(new)} added")
+    print(f"Suite '{suite.name}' (id={suite.id}): {len(suite.cases)} cases, {len(new)} added, {updated} updated")
     return suite
 
 
