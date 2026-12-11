@@ -16,6 +16,9 @@ class Settings:
     ollama_url: str = os.getenv("OLLAMA_URL", "http://localhost:11434")
     # SSH target for sampling Pi CPU/memory/temperature during runs, e.g. user@100.x.y.z (optional)
     pi_ssh_host: str | None = os.getenv("PI_SSH_HOST") or None
+    # Optional dedicated key and known_hosts file for that login (used inside Docker)
+    pi_ssh_key: str | None = os.getenv("PI_SSH_KEY") or None
+    pi_ssh_known_hosts: str | None = os.getenv("PI_SSH_KNOWN_HOSTS") or None
     request_timeout_s: float = float(os.getenv("REQUEST_TIMEOUT_S", "300"))
 
 

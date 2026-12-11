@@ -10,3 +10,6 @@ node_modules/
 *.db
 .pytest_cache/
 !.env.example
+promptlens_pi*
+*.pem
+id_*

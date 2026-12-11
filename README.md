@@ -67,6 +67,24 @@ docker compose up --build                          # API + dashboard on http://l
 
 The backend reaches the tunnel through `host.docker.internal`. Without Docker, the backend falls back to SQLite.
 
+### Pi metrics from Docker (dedicated SSH key)
+
+The container never sees your personal SSH keys. It gets one key made only for PromptLens, plus the Pi's
+host key, both mounted read-only:
+
+```bash
+ssh-keygen -t ed25519 -N '' -C promptlens-docker -f ~/.ssh/promptlens_pi
+ssh-copy-id -i ~/.ssh/promptlens_pi.pub <user>@<pi-host>
+ssh-keygen -F <pi-host> | grep -v '^#' > ~/.ssh/promptlens_pi_known_hosts
+PI_SSH_HOST=<user>@<pi-host> docker compose up --build
+```
+
+Use `PI_SSH_KEY_FILE` / `PI_SSH_KNOWN_HOSTS_FILE` to point at other paths. Leave `PI_SSH_HOST` unset to turn
+metrics off; the key files must still exist, since Compose mounts them.
+
+To revoke it: delete the `promptlens-docker` line from `~/.ssh/authorized_keys` on the Pi, then
+`rm ~/.ssh/promptlens_pi ~/.ssh/promptlens_pi.pub ~/.ssh/promptlens_pi_known_hosts` on your machine.
+
 ## Results: Raspberry Pi 3B+, qwen2.5:0.5b, `edge-basics` suite (10 cases, model warm)
 
 | Passed | Avg score | p50 latency | p95 latency | Tokens/s | Cost | Pi CPU avg | Pi temp peak | Pi mem peak |

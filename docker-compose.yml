@@ -27,12 +27,17 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg2://promptlens:promptlens@db:5432/promptlens
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
-      # Optional Pi metrics over SSH: set PI_SSH_HOST and uncomment the ~/.ssh mount below.
+      # Pi CPU/memory/temperature over SSH, using a key made only for PromptLens (see README).
+      # Leave PI_SSH_HOST empty to turn it off.
       PI_SSH_HOST: ${PI_SSH_HOST:-}
+      PI_SSH_KEY: /run/secrets/promptlens_pi
+      PI_SSH_KNOWN_HOSTS: /run/secrets/promptlens_pi_known_hosts
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    # volumes:
-    #   - ~/.ssh:/root/.ssh:ro
+    volumes:
+      # Only the dedicated key and the Pi's host key are mounted, read-only; never all of ~/.ssh.
+      - ${PI_SSH_KEY_FILE:-~/.ssh/promptlens_pi}:/run/secrets/promptlens_pi:ro
+      - ${PI_SSH_KNOWN_HOSTS_FILE:-~/.ssh/promptlens_pi_known_hosts}:/run/secrets/promptlens_pi_known_hosts:ro
     ports:
       - "8000:8000"
 

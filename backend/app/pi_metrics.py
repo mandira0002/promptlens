@@ -54,8 +54,10 @@ def aggregate(samples: list[Sample]) -> dict:
 class PiMonitor:
     """Context manager: `with PiMonitor(host) as m: ...; m.summary()`."""
 
-    def __init__(self, host: str, interval_s: float = 0.5):
+    def __init__(self, host: str, interval_s: float = 0.5, key_path: str | None = None,
+                 known_hosts: str | None = None):
         self.host, self.interval_s = host, interval_s
+        self.key_path, self.known_hosts = key_path, known_hosts
         self.samples: list[Sample] = []
         self._proc: subprocess.Popen | None = None
         self._thread: threading.Thread | None = None
@@ -76,10 +78,17 @@ class PiMonitor:
                 block.append(line)
         self._ready.set()
 
+    def ssh_command(self) -> list[str]:
+        cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8"]
+        if self.key_path:
+            cmd += ["-i", self.key_path, "-o", "IdentitiesOnly=yes"]
+        if self.known_hosts:
+            cmd += ["-o", f"UserKnownHostsFile={self.known_hosts}", "-o", "StrictHostKeyChecking=yes"]
+        return cmd + [self.host, REMOTE_LOOP.format(interval=self.interval_s)]
+
     def __enter__(self):
         self._proc = subprocess.Popen(
-            ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", self.host,
-             REMOTE_LOOP.format(interval=self.interval_s)],
+            self.ssh_command(),
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
         )
         self._thread = threading.Thread(target=self._read, daemon=True)

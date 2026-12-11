@@ -17,7 +17,9 @@ MonitorFactory = Callable[[], contextlib.AbstractContextManager]
 
 def default_monitor_factory() -> MonitorFactory | None:
     host = settings.pi_ssh_host
-    return (lambda: PiMonitor(host)) if host else None
+    if not host:
+        return None
+    return lambda: PiMonitor(host, key_path=settings.pi_ssh_key, known_hosts=settings.pi_ssh_known_hosts)
 
 
 def cost_usd(mc: ModelConfig, prompt_tokens: int, completion_tokens: int) -> float:

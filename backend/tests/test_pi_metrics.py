@@ -62,3 +62,13 @@ def test_engine_attaches_device_metrics_only_for_ollama(db):
     s = {x["model"]: x for x in summarize(run)}
     assert s["ollama:q"]["temp_c_peak"] == 61.2 and s["ollama:q"]["passed"] == 1
     assert s["openai:g"]["cost_per_1k_prompts_usd"] == round(5 * 1000 / 1e6 * 1000, 4)
+
+
+def test_ssh_command_with_dedicated_key():
+    from app.pi_metrics import PiMonitor
+
+    plain = PiMonitor("u@pi").ssh_command()
+    assert "-i" not in plain and plain[-2] == "u@pi"
+    cmd = PiMonitor("u@pi", key_path="/run/secrets/pi_key", known_hosts="/run/secrets/kh").ssh_command()
+    assert cmd[cmd.index("-i") + 1] == "/run/secrets/pi_key"
+    assert "IdentitiesOnly=yes" in cmd and "UserKnownHostsFile=/run/secrets/kh" in cmd
