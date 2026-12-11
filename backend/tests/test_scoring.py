@@ -67,5 +67,6 @@ def test_llm_judge_without_key_is_unscored(monkeypatch):
 
     from app.connectors import openai_connector
 
-    monkeypatch.setattr(openai_connector, "settings", dataclasses.replace(openai_connector.settings, openai_api_key=None))
+    no_key = dataclasses.replace(openai_connector.settings, openai_api_key=None)
+    monkeypatch.setattr(openai_connector, "settings", no_key)
     assert score("llm_judge", "a", "b", prompt="q") is None

@@ -1,10 +1,10 @@
 """Server-rendered dashboard: one HTML page per run, Plotly charts via CDN. No frontend build step."""
 from html import escape
 
-from plotly.offline import get_plotlyjs_version
 import plotly.graph_objects as go
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import HTMLResponse
+from plotly.offline import get_plotlyjs_version
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -13,6 +13,29 @@ from app.engine import summarize
 from app.models import Run, TestCase, TestSuite
 
 router = APIRouter(tags=["dashboard"])
+
+STYLE = """
+body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f8fafc;color:#0f172a}
+header{background:#0f172a;color:#fff;padding:18px 28px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}
+header span{color:#94a3b8;font-size:13px}
+header a{color:#cbd5e1;text-decoration:none;margin-right:6px;font-size:13px}
+header a.on{color:#fff;font-weight:600;text-decoration:underline}
+main{padding:20px 28px;max-width:1400px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px}
+.card{min-width:0;overflow:hidden;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
+th,td{border-bottom:1px solid #e2e8f0;padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#f1f5f9;font-weight:600}
+td.p{max-width:380px}
+pre{margin:0;white-space:pre-wrap;font-size:12px;max-width:380px}
+h2{font-size:16px;margin:26px 0 10px}
+.b{padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.ok{background:#dcfce7;color:#166534}
+.bad{background:#fee2e2;color:#991b1b}
+.part{background:#fef9c3;color:#854d0e}
+.err,.na{background:#e2e8f0;color:#334155}
+"""
 
 PALETTE = ["#2563eb", "#f97316", "#10b981", "#a855f7", "#ef4444", "#0ea5e9"]
 LAYOUT = dict(
@@ -80,7 +103,8 @@ def build_charts(summary: list[dict], results: list, cases: dict[int, TestCase])
             go.Scatter(name="Memory used peak (MB)", x=x, y=[r.device_metrics["mem_used_mb_peak"] for r in device],
                        mode="lines+markers", line_color="#2563eb", yaxis="y2"),
         ])
-        f.update_layout(title=dict(text="Raspberry Pi during each prompt", y=0.97), showlegend=True, xaxis_title="test case",
+        f.update_layout(title=dict(text="Raspberry Pi during each prompt", y=0.97), showlegend=True,
+                        xaxis_title="test case",
                         yaxis=dict(title="°C"), yaxis2=dict(title="MB", overlaying="y", side="right"),
                         legend=dict(orientation="h", y=1.02, x=0, yanchor="bottom"),
                         margin=dict(l=50, r=60, t=80, b=40))
@@ -116,8 +140,12 @@ def render(run: Run, suite: TestSuite, runs: list[Run]) -> str:
             verdict, cls = "error", "err"
         elif r.score is None:
             verdict, cls = "unscored", "na"
+        elif r.score == 1.0:
+            verdict, cls = "pass", "ok"
+        elif r.score > 0:
+            verdict, cls = f"{r.score:.2f}", "part"
         else:
-            verdict, cls = ("pass", "ok") if r.score == 1.0 else ((f"{r.score:.2f}", "part") if r.score > 0 else ("fail", "bad"))
+            verdict, cls = "fail", "bad"
         rrows.append(
             f'<tr><td>#{r.test_case_id}</td><td>{escape(r.model_config.name)}</td>'
             f'<td class="p">{escape(c.prompt if c else "")}</td><td><code>{escape(c.expected if c else "")}</code></td>'
@@ -129,22 +157,7 @@ def render(run: Run, suite: TestSuite, runs: list[Run]) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PromptLens · run #{run.id}</title>
 <script src="https://cdn.plot.ly/plotly-{plotly_version}.min.js" charset="utf-8"></script>
-<style>
-body{{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f8fafc;color:#0f172a}}
-header{{background:#0f172a;color:#fff;padding:18px 28px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}}
-header h1{{margin:0;font-size:20px}} header span{{color:#94a3b8;font-size:13px}}
-header a{{color:#cbd5e1;text-decoration:none;margin-right:6px;font-size:13px}} header a.on{{color:#fff;font-weight:600;text-decoration:underline}}
-main{{padding:20px 28px;max-width:1400px;margin:auto}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px}}
-.card{{min-width:0;overflow:hidden;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px}}
-table{{border-collapse:collapse;width:100%;background:#fff;font-size:13px}}
-th,td{{border-bottom:1px solid #e2e8f0;padding:7px 9px;text-align:left;vertical-align:top}}
-th{{background:#f1f5f9;font-weight:600}} td.p{{max-width:380px}} pre{{margin:0;white-space:pre-wrap;font-size:12px;max-width:380px}}
-h2{{font-size:16px;margin:26px 0 10px}}
-.b{{padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600}}
-.ok{{background:#dcfce7;color:#166534}} .bad{{background:#fee2e2;color:#991b1b}} .part{{background:#fef9c3;color:#854d0e}}
-.err,.na{{background:#e2e8f0;color:#334155}}
-</style></head><body>
+<style>{STYLE}</style></head><body>
 <header><h1>PromptLens</h1><span>suite <b>{escape(suite.name)}</b> · run #{run.id} · {escape(run.status)} ·
 {run.started_at:%Y-%m-%d %H:%M} UTC</span><nav>runs: {run_links}</nav></header>
 <main>

@@ -28,9 +28,9 @@ def create_suite(body: TestSuiteIn, db: Session = Depends(get_db)):
     db.add(s)
     try:
         db.commit()
-    except IntegrityError:
+    except IntegrityError as e:
         db.rollback()
-        raise HTTPException(409, "A suite with that name already exists")
+        raise HTTPException(409, "A suite with that name already exists") from e
     db.refresh(s)
     return s
 

@@ -25,7 +25,7 @@ class Sample:
 def parse_block(lines: list[str]) -> Sample:
     cpu = [int(x) for x in lines[0].split()[1:]]
     idle = cpu[3] + (cpu[4] if len(cpu) > 4 else 0)  # idle + iowait
-    mem = {l.split(":")[0]: int(l.split()[1]) for l in lines[1:3]}
+    mem = {line.split(":")[0]: int(line.split()[1]) for line in lines[1:3]}
     used_mb = (mem["MemTotal"] - mem["MemAvailable"]) / 1024
     return Sample(sum(cpu), idle, round(used_mb, 1), round(int(lines[3]) / 1000, 1))
 
@@ -35,7 +35,7 @@ def aggregate(samples: list[Sample]) -> dict:
     if not samples:
         return {}
     cpu = []
-    for a, b in zip(samples, samples[1:]):
+    for a, b in zip(samples, samples[1:], strict=False):
         dt = b.cpu_total - a.cpu_total
         if dt > 0:
             cpu.append(100 * (1 - (b.cpu_idle - a.cpu_idle) / dt))

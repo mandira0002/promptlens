@@ -1,5 +1,7 @@
 # PromptLens
 
+[![CI](https://github.com/mandira0002/promptlens/actions/workflows/ci.yml/badge.svg?branch=mvp-core)](https://github.com/mandira0002/promptlens/actions/workflows/ci.yml)
+
 Benchmark cloud LLMs against small on-device models (Raspberry Pi) on quality, latency and cost.
 
 ![PromptLens dashboard: qwen2.5:0.5b on a Raspberry Pi 3B+](docs/dashboard.png)
@@ -24,11 +26,11 @@ FastAPI · SQLAlchemy · PostgreSQL · Plotly · Ollama
 ```bash
 cd backend
 python3.12 -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # app + pytest + ruff
 cp .env.example .env              # optional: set OPENAI_API_KEY, DATABASE_URL
 python seed.py                    # loads the sample "edge-basics" suite
 uvicorn app.main:app --reload     # API docs at http://localhost:8000/docs
-pytest -q
+pytest -q && ruff check .
 ```
 
 Ollama on the Pi only listens on localhost, so reach it through an SSH tunnel

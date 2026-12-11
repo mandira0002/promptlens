@@ -1,9 +1,9 @@
 import contextlib
 
 from app.engine import execute_run, percentile, summarize
+from app.models import ModelConfig, Run, TestCase, TestSuite
 from app.pi_metrics import Sample, aggregate, parse_block
 from tests.test_engine import FakeConnector
-from app.models import ModelConfig, Run, TestCase, TestSuite
 
 BLOCK = [
     "cpu  100 0 100 700 100 0 0 0 0 0",
