@@ -1,0 +1,106 @@
+{
+  "name": "grounded-qa",
+  "description": "Answer only from a short provided passage. Keyword scoring; a few open answers use the AI judge when an OpenAI key is set.",
+  "cases": [
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: The Raspberry Pi 3B+ has 1 GB of RAM and a 1.4 GHz quad-core processor.\nQuestion: How much RAM does the Pi 3B+ have?",
+      "expected": "1 GB",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: The Raspberry Pi 3B+ has 1 GB of RAM and a 1.4 GHz quad-core processor.\nQuestion: How many cores does its processor have?",
+      "expected": "quad",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: Our store opens at 9 AM and closes at 6 PM on weekdays. On Saturdays it closes at 2 PM.\nQuestion: What time does the store close on Saturdays?",
+      "expected": "2 PM",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: Mount Rainier is 4,392 meters tall and is located in Washington state.\nQuestion: Which state is Mount Rainier in?",
+      "expected": "Washington",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: The library allows members to borrow up to 5 books for 21 days.\nQuestion: How many days can books be borrowed for?",
+      "expected": "21",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: Mosquitto is a lightweight MQTT broker. Devices publish messages to topics, and other devices subscribe to them.\nQuestion: What kind of broker is Mosquitto?",
+      "expected": "MQTT",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: The recipe needs 200 grams of flour, 2 eggs and 100 ml of milk.\nQuestion: How many eggs does the recipe need?",
+      "expected": "2",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: Maria was promoted to team lead in 2021 after joining the company in 2018.\nQuestion: When did Maria join the company?",
+      "expected": "2018",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: The museum is free on the first Sunday of every month. Other days cost 15 dollars.\nQuestion: How much does entry cost on other days?",
+      "expected": "15",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: The bus to the airport leaves every 30 minutes from Platform 4.\nQuestion: Which platform does the airport bus leave from?",
+      "expected": "4",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: Lithium-ion batteries degrade faster when stored at high temperatures.\nQuestion: What makes lithium-ion batteries degrade faster?",
+      "expected": "temperature",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: The project deadline moved from March 10 to March 24 because of a supplier delay.\nQuestion: Why did the deadline move?",
+      "expected": "supplier, delay",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: Ollama runs language models locally and exposes an HTTP API on port 11434.\nQuestion: Which port does the Ollama API use?",
+      "expected": "11434",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: The cafe offers oat, soy and almond milk at no extra charge.\nQuestion: Which milk options are offered?",
+      "expected": "oat, soy, almond",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Answer yes or no only.\nPassage: The warranty covers manufacturing defects for two years but does not cover water damage.\nQuestion: Does the warranty cover water damage?",
+      "expected": "no",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: Tailscale creates a private network between your devices using WireGuard.\nQuestion: What does Tailscale use to create the network?",
+      "expected": "WireGuard",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: The Pi slows down its processor when the chip gets hotter than about 60 degrees Celsius to protect itself.\nQuestion: Why does the Pi slow down its processor?",
+      "expected": "Pi slows its processor when the chip passes about 60 \u00b0C, to protect itself from heat.",
+      "scoring_method": "llm_judge"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: A heatsink spreads heat away from the chip, and a fan moves hot air out, so the processor can run at full speed for longer.\nQuestion: How do a heatsink and a fan help?",
+      "expected": "The heatsink draws heat from the chip and the fan blows hot air away, so the processor can keep running at full speed longer.",
+      "scoring_method": "llm_judge"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: Small language models are cheaper and private because they run on the device, but they make more factual mistakes than large cloud models.\nQuestion: What is the trade-off of small on-device models?",
+      "expected": "They are cheaper and private but make more factual mistakes than large cloud models.",
+      "scoring_method": "llm_judge"
+    },
+    {
+      "prompt": "Answer the question using only the passage. Keep the answer short.\nPassage: MQTT uses a publish/subscribe model: sensors publish readings to topics and dashboards subscribe to those topics.\nQuestion: How do sensors and dashboards communicate in MQTT?",
+      "expected": "Sensors publish readings to topics and dashboards subscribe to those topics.",
+      "scoring_method": "llm_judge"
+    }
+  ]
+}

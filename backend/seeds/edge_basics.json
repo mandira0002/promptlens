@@ -1,0 +1,106 @@
+{
+  "name": "edge-basics",
+  "description": "Short structured tasks sized for a ~0.5B on-device model: classification, JSON extraction, yes/no.",
+  "cases": [
+    {
+      "prompt": "Classify the sentiment of this review as positive, negative or neutral. Reply with one word only.\nReview: The battery died after two days and support never replied.",
+      "expected": "negative",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Classify the sentiment of this review as positive, negative or neutral. Reply with one word only.\nReview: Setup took five minutes and it has worked perfectly since.",
+      "expected": "positive",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Classify this support ticket into one category: billing, shipping or technical. Reply with one word only.\nTicket: I was charged twice for my order this month.",
+      "expected": "billing",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Classify this support ticket into one category: billing, shipping or technical. Reply with one word only.\nTicket: My package says delivered but it is not at my door.",
+      "expected": "shipping",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Answer yes or no only. Is 17 a prime number?",
+      "expected": "yes",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Answer yes or no only. Is water boiling at 50 degrees Celsius at sea level?",
+      "expected": "no",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Extract the person's name and age from this sentence and return only JSON with keys \"name\" and \"age\" (age as a number).\nSentence: Maria Lopez is 34 years old and lives in Austin.",
+      "expected": "{\"name\": \"Maria Lopez\", \"age\": 34}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the city and temperature from this sentence and return only JSON with keys \"city\" and \"temp_c\" (a number).\nSentence: It is 22 degrees Celsius in Denver right now.",
+      "expected": "{\"city\": \"Denver\", \"temp_c\": 22}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Return only JSON with keys \"device\" and \"status\" for this log line.\nLog: [WARN] sensor-7 status=offline",
+      "expected": "{\"device\": \"sensor-7\", \"status\": \"offline\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "In one sentence, what does a thermostat do?",
+      "expected": "temperature, heat",
+      "scoring_method": "contains_keywords"
+    },
+    {
+      "prompt": "Classify the sentiment of this review as positive, negative or neutral. Reply with one word only.\nReview: The package arrived on Tuesday.",
+      "expected": "neutral",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Classify the sentiment of this review as positive, negative or neutral. Reply with one word only.\nReview: Absolutely love the camera, photos look amazing.",
+      "expected": "positive",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Classify the sentiment of this review as positive, negative or neutral. Reply with one word only.\nReview: The app crashes every time I open settings. Very frustrating.",
+      "expected": "negative",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Classify this support ticket into one category: billing, shipping or technical. Reply with one word only.\nTicket: The app shows an error 500 when I log in.",
+      "expected": "technical",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Classify this support ticket into one category: billing, shipping or technical. Reply with one word only.\nTicket: Where is my refund for the cancelled order?",
+      "expected": "billing",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Classify this support ticket into one category: billing, shipping or technical. Reply with one word only.\nTicket: My order has been stuck in transit for ten days.",
+      "expected": "shipping",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Answer yes or no only. Is Paris the capital of France?",
+      "expected": "yes",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Answer yes or no only. Does a week have eight days?",
+      "expected": "no",
+      "scoring_method": "exact_match"
+    },
+    {
+      "prompt": "Return only JSON with keys \"level\" and \"code\" for this log line.\nLog: [ERROR] code=E42 disk full",
+      "expected": "{\"level\": \"ERROR\", \"code\": \"E42\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "In one sentence, what does a smoke detector do?",
+      "expected": "smoke, alarm",
+      "scoring_method": "contains_keywords"
+    }
+  ]
+}

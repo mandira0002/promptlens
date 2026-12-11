@@ -1,0 +1,106 @@
+{
+  "name": "extraction-json",
+  "description": "Pull fields from short emails, receipts, tickets and logs into JSON. Partial credit per field.",
+  "cases": [
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"name\", \"date\". Use numbers for numeric values.\nText: Hi, this is Tom Reed. I'd like to move my appointment to March 3.",
+      "expected": "{\"name\": \"Tom Reed\", \"date\": \"March 3\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"store\", \"total\". Use numbers for numeric values.\nText: Receipt: Blue Bottle Cafe. Total $12.50. Paid by card.",
+      "expected": "{\"store\": \"Blue Bottle Cafe\", \"total\": 12.5}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"order_id\", \"carrier\". Use numbers for numeric values.\nText: Order #4471 shipped via UPS on May 2.",
+      "expected": "{\"order_id\": \"4471\", \"carrier\": \"UPS\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"name\", \"email\". Use numbers for numeric values.\nText: Please contact Priya Shah at priya@example.com about the invoice.",
+      "expected": "{\"name\": \"Priya Shah\", \"email\": \"priya@example.com\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"day\", \"time\", \"room\". Use numbers for numeric values.\nText: Meeting with the design team on Friday at 3 PM in Room 12.",
+      "expected": "{\"day\": \"Friday\", \"time\": \"3 PM\", \"room\": \"12\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"flight\", \"from\", \"to\". Use numbers for numeric values.\nText: Flight UA 921 from Denver to Chicago departs at 7:45.",
+      "expected": "{\"flight\": \"UA 921\", \"from\": \"Denver\", \"to\": \"Chicago\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"invoice\", \"amount\", \"due\". Use numbers for numeric values.\nText: Invoice 2023-118 for $480 is due on June 30.",
+      "expected": "{\"invoice\": \"2023-118\", \"amount\": 480, \"due\": \"June 30\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"sensor\", \"temperature\", \"humidity\". Use numbers for numeric values.\nText: Sensor T3 reported 41 degrees and humidity 60 percent.",
+      "expected": "{\"sensor\": \"T3\", \"temperature\": 41, \"humidity\": 60}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"name\", \"device\", \"floor\". Use numbers for numeric values.\nText: Ticket from Alex Kim: the printer on floor 2 is jammed.",
+      "expected": "{\"name\": \"Alex Kim\", \"device\": \"printer\", \"floor\": 2}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"apples\", \"bananas\". Use numbers for numeric values.\nText: Bought 3 apples and 2 bananas.",
+      "expected": "{\"apples\": 3, \"bananas\": 2}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"city\", \"day\". Use numbers for numeric values.\nText: Your package to 12 Oak Street, Austin will arrive Monday.",
+      "expected": "{\"city\": \"Austin\", \"day\": \"Monday\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"name\", \"age\", \"job\". Use numbers for numeric values.\nText: Lisa Wong, age 29, software engineer.",
+      "expected": "{\"name\": \"Lisa Wong\", \"age\": 29, \"job\": \"software engineer\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"hotel\", \"nights\", \"check_in\". Use numbers for numeric values.\nText: Room booked: 2 nights at Hotel Lumen, check-in April 9.",
+      "expected": "{\"hotel\": \"Hotel Lumen\", \"nights\": 2, \"check_in\": \"April 9\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"device\", \"battery\". Use numbers for numeric values.\nText: Battery at 15 percent, device D-7 going to sleep.",
+      "expected": "{\"device\": \"D-7\", \"battery\": 15}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"customer\", \"refund\". Use numbers for numeric values.\nText: Refund of $35 approved for customer Maya Patel.",
+      "expected": "{\"customer\": \"Maya Patel\", \"refund\": 35}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"doctor\", \"department\", \"day\". Use numbers for numeric values.\nText: Dr. Owen Hart, cardiology, available Tuesday.",
+      "expected": "{\"doctor\": \"Owen Hart\", \"department\": \"cardiology\", \"day\": \"Tuesday\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"city\", \"temperature\", \"weather\". Use numbers for numeric values.\nText: Temperature in Oslo is -4 C with light snow.",
+      "expected": "{\"city\": \"Oslo\", \"temperature\": -4, \"weather\": \"light snow\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"plan\", \"renewal\", \"price\". Use numbers for numeric values.\nText: Subscription plan Pro renews on July 1 for $20.",
+      "expected": "{\"plan\": \"Pro\", \"renewal\": \"July 1\", \"price\": 20}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"error\", \"page\", \"time\". Use numbers for numeric values.\nText: Error 404 on page /pricing at 10:02.",
+      "expected": "{\"error\": 404, \"page\": \"/pricing\", \"time\": \"10:02\"}",
+      "scoring_method": "json_valid"
+    },
+    {
+      "prompt": "Extract the fields from the text below and return only JSON with exactly these keys: \"username\", \"country\". Use numbers for numeric values.\nText: New user signup: username river_09, country Canada.",
+      "expected": "{\"username\": \"river_09\", \"country\": \"Canada\"}",
+      "scoring_method": "json_valid"
+    }
+  ]
+}
