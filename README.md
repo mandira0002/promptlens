@@ -112,4 +112,4 @@ Cost is $0 for every on-device run. Findings:
 - **Yes/no facts are unreliable:** it answered "Yes" to both "Is water boiling at 50 °C at sea level?" and
   "Does a week have eight days?", and "Yes" to whether a warranty that excludes water damage covers it.
 - **Heat:** sustained load pushes the SoC past 80 °C, well above the ~60 °C point where the Pi 3B+ starts
-  throttling. The runner waits for the Pi to cool below 70 °C between suites; a heatsink or fan is recommended.
+  throttling. For these runs I let the Pi cool below 70 °C between suites; a heatsink or fan is recommended.
