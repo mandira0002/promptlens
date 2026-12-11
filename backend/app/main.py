@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app import dashboard
 from app.api import runs, suites
 from app.database import init_db
 
@@ -20,8 +21,9 @@ app = FastAPI(
 )
 app.include_router(suites.router)
 app.include_router(runs.router)
+app.include_router(dashboard.router)
 
 
 @app.get("/")
 def root():
-    return {"message": "Welcome to PromptLens!", "docs": "/docs"}
+    return {"message": "Welcome to PromptLens!", "docs": "/docs", "dashboard": "/dashboard"}
