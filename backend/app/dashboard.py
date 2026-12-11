@@ -1,6 +1,7 @@
 """Server-rendered dashboard: one HTML page per run, Plotly charts via CDN. No frontend build step."""
 from html import escape
 
+from plotly.offline import get_plotlyjs_version
 import plotly.graph_objects as go
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import HTMLResponse
@@ -20,10 +21,14 @@ LAYOUT = dict(
 )
 
 
-def _fig_html(fig: go.Figure, first: bool) -> str:
-    fig.update_layout(**LAYOUT)
-    return fig.to_html(full_html=False, include_plotlyjs="cdn" if first else False,
-                       config={"displayModeBar": False})
+def _fig_html(fig: go.Figure) -> str:
+    layout = go.Layout(**LAYOUT)
+    own = fig.layout.to_plotly_json()
+    own.pop("template", None)
+    layout.update(own)  # per-chart settings win over the defaults
+    fig.layout = layout
+    return fig.to_html(full_html=False, include_plotlyjs=False,
+                       default_width="100%", config={"displayModeBar": False, "responsive": True})
 
 
 def _fmt(v, suffix="", digits=2):
@@ -55,13 +60,15 @@ def build_charts(summary: list[dict], results: list, cases: dict[int, TestCase])
     f.update_layout(title="Generation speed (tokens/s)")
     figs.append(f)
 
+    costs = [s["cost_per_1k_prompts_usd"] or 0 for s in ok]
+    xmax = max(costs, default=0) or 1
     f = go.Figure(go.Scatter(
-        x=[s["cost_per_1k_prompts_usd"] for s in ok], y=[s["avg_score"] for s in ok],
-        mode="markers+text", text=names, textposition="top center",
+        x=costs, y=[s["avg_score"] for s in ok],
+        mode="markers+text", text=names, textposition="top right", cliponaxis=False,
         marker=dict(size=16, color=colors),
     ))
     f.update_layout(title="Quality vs cost", xaxis_title="USD per 1,000 prompts", yaxis_title="avg score",
-                    yaxis_range=[0, 1.15])
+                    yaxis_range=[0, 1.15], xaxis_range=[-0.15 * xmax, 1.25 * xmax])
     figs.append(f)
 
     device = [r for r in results if r.device_metrics.get("temp_c_peak") is not None]
@@ -73,18 +80,20 @@ def build_charts(summary: list[dict], results: list, cases: dict[int, TestCase])
             go.Scatter(name="Memory used peak (MB)", x=x, y=[r.device_metrics["mem_used_mb_peak"] for r in device],
                        mode="lines+markers", line_color="#2563eb", yaxis="y2"),
         ])
-        f.update_layout(title="Raspberry Pi during each prompt", showlegend=True, xaxis_title="test case",
+        f.update_layout(title=dict(text="Raspberry Pi during each prompt", y=0.97), showlegend=True, xaxis_title="test case",
                         yaxis=dict(title="°C"), yaxis2=dict(title="MB", overlaying="y", side="right"),
-                        legend=dict(orientation="h", y=-0.25))
+                        legend=dict(orientation="h", y=1.02, x=0, yanchor="bottom"),
+                        margin=dict(l=50, r=60, t=80, b=40))
         figs.append(f)
 
-    return [_fig_html(fig, i == 0) for i, fig in enumerate(figs)]
+    return [_fig_html(fig) for fig in figs]
 
 
 def render(run: Run, suite: TestSuite, runs: list[Run]) -> str:
     summary = summarize(run)
     cases = {c.id: c for c in suite.cases}
     charts = build_charts(summary, run.results, cases)
+    plotly_version = get_plotlyjs_version()
 
     run_links = " ".join(
         f'<a class="{"on" if r.id == run.id else ""}" href="/dashboard?run_id={r.id}">#{r.id}</a>' for r in runs
@@ -119,14 +128,15 @@ def render(run: Run, suite: TestSuite, runs: list[Run]) -> str:
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PromptLens · run #{run.id}</title>
+<script src="https://cdn.plot.ly/plotly-{plotly_version}.min.js" charset="utf-8"></script>
 <style>
 body{{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f8fafc;color:#0f172a}}
 header{{background:#0f172a;color:#fff;padding:18px 28px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}}
 header h1{{margin:0;font-size:20px}} header span{{color:#94a3b8;font-size:13px}}
 header a{{color:#cbd5e1;text-decoration:none;margin-right:6px;font-size:13px}} header a.on{{color:#fff;font-weight:600;text-decoration:underline}}
 main{{padding:20px 28px;max-width:1400px;margin:auto}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}}
-.card{{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px}}
+.card{{min-width:0;overflow:hidden;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px}}
 table{{border-collapse:collapse;width:100%;background:#fff;font-size:13px}}
 th,td{{border-bottom:1px solid #e2e8f0;padding:7px 9px;text-align:left;vertical-align:top}}
 th{{background:#f1f5f9;font-weight:600}} td.p{{max-width:380px}} pre{{margin:0;white-space:pre-wrap;font-size:12px;max-width:380px}}

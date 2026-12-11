@@ -1,0 +1,40 @@
+# Backend API + dashboard (served by the backend at /dashboard) + Postgres.
+# Ollama runs on the Raspberry Pi; open an SSH tunnel on the host first:
+#   ssh -N -L 11434:localhost:11434 <user>@<pi-host>
+# The container reaches it through host.docker.internal (Docker Desktop).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: promptlens
+      POSTGRES_PASSWORD: promptlens
+      POSTGRES_DB: promptlens
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U promptlens"]
+      interval: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg2://promptlens:promptlens@db:5432/promptlens
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      # Optional Pi metrics over SSH: set PI_SSH_HOST and uncomment the ~/.ssh mount below.
+      PI_SSH_HOST: ${PI_SSH_HOST:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # volumes:
+    #   - ~/.ssh:/root/.ssh:ro
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:

@@ -2,6 +2,8 @@
 
 Benchmark cloud LLMs against small on-device models (Raspberry Pi) on quality, latency and cost.
 
+![PromptLens dashboard: qwen2.5:0.5b on a Raspberry Pi 3B+](docs/dashboard.png)
+
 **Status:** in active development (target: January 2027).
 
 ## Planned features
@@ -44,10 +46,32 @@ curl -X POST localhost:8000/runs -H 'content-type: application/json' \
 curl localhost:8000/runs/1
 ```
 
-## First results: Raspberry Pi 3B+, qwen2.5:0.5b, `edge-basics` suite (10 cases)
+## Dashboard
 
-| Avg score | Avg latency | Avg tokens/s | Cost |
-|---|---|---|---|
-| 0.80 | 7.8 s (≈5.4 s excluding a 24 s cold model load) | 7.2 | $0 |
+Open `http://localhost:8000/dashboard` (latest run) or `/dashboard?run_id=N`. It shows per-model score,
+p50/p95 latency, tokens/s, cost per 1,000 prompts, a quality-vs-cost scatter, Pi temperature and memory
+for each prompt, and every answer with pass/fail.
 
-Misses: classified a shipping ticket as "billing", and answered "Yes" to "Is water boiling at 50 °C at sea level?".
+## Pi device metrics
+
+Set `PI_SSH_HOST=user@pi-host` (key-based SSH) and every on-device call samples the Pi's CPU %, memory used and
+SoC temperature every 0.5 s over SSH. Nothing is installed on the Pi. Results store min/avg/peak values; run
+summaries show average CPU and peak temperature and memory.
+
+## Docker Compose (backend + dashboard + Postgres)
+
+```bash
+ssh -N -L 11434:localhost:11434 <user>@<pi-host>   # on the host, keep running
+docker compose up --build                          # API + dashboard on http://localhost:8000
+```
+
+The backend reaches the tunnel through `host.docker.internal`. Without Docker, the backend falls back to SQLite.
+
+## Results: Raspberry Pi 3B+, qwen2.5:0.5b, `edge-basics` suite (10 cases, model warm)
+
+| Passed | Avg score | p50 latency | p95 latency | Tokens/s | Cost | Pi CPU avg | Pi temp peak | Pi mem peak |
+|---|---|---|---|---|---|---|---|---|
+| 8/10 | 0.80 | 2.2 s | 6.2 s | 7.0 | $0 | 95 % | 76.3 °C | 835 / 905 MB |
+
+A cold start adds about 24 s to load the model. Misses: it classified a shipping ticket as "billing", and answered
+"Yes" to "Is water boiling at 50 °C at sea level?". SoC temperature rose steadily from 68 °C to 76 °C over the run.
