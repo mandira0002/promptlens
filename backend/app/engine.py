@@ -61,7 +61,7 @@ def execute_run(
                     result.completion_tokens = c.completion_tokens
                     result.cost_usd = cost_usd(mc, c.prompt_tokens, c.completion_tokens)
                     result.device_metrics = c.metrics
-                    result.score = score(case.scoring_method, c.text, case.expected)
+                    result.score = score(case.scoring_method, c.text, case.expected, prompt=case.prompt)
                 db.add(result)
                 db.commit()
         run.status = "done"

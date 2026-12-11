@@ -50,9 +50,38 @@ def json_valid(response: str, expected: str) -> float:
     return sum(k in got and eq(got[k], v) for k, v in want.items()) / len(want) if want else 1.0
 
 
-def llm_judge(response: str, expected: str) -> float | None:
-    # TODO: call a judge model with a rubric. Not implemented in the MVP.
-    return None
+JUDGE_PROMPT = """You are grading an answer from a small language model.
+
+Question given to the model:
+{prompt}
+
+Reference answer:
+{expected}
+
+Model's answer:
+{response}
+
+Grade only whether the model's answer is correct and consistent with the reference. Ignore style and length.
+Reply with only JSON: {{"score": 1}} if correct, {{"score": 0.5}} if partly correct or missing a key point,
+{{"score": 0}} if wrong or unsupported."""
+
+
+def llm_judge(response: str, expected: str, prompt: str = "", connector=None, model: str | None = None) -> float | None:
+    """Grade with a cloud model through the OpenAI connector. Returns None (unscored) when no API key is
+    configured or the judge call fails, so runs never break because of the judge."""
+    from app.config import settings
+    from app.connectors import ConnectorUnavailable, OpenAIConnector
+
+    connector = connector or OpenAIConnector()
+    try:
+        c = connector.generate(model or settings.judge_model,
+                               JUDGE_PROMPT.format(prompt=prompt, expected=expected, response=response))
+        value = float(_extract_json(c.text)["score"])
+    except ConnectorUnavailable:
+        return None
+    except Exception:  # bad JSON, network error, rate limit...
+        return None
+    return min(1.0, max(0.0, value))
 
 
 SCORERS = {
@@ -63,9 +92,11 @@ SCORERS = {
 }
 
 
-def score(method: str, response: str, expected: str) -> float | None:
+def score(method: str, response: str, expected: str, prompt: str = "") -> float | None:
     try:
         fn = SCORERS[method]
     except KeyError:
         raise ValueError(f"Unknown scoring method: {method}") from None
+    if fn is llm_judge:
+        return llm_judge(response, expected, prompt=prompt)
     return fn(response, expected)

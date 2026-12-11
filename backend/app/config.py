@@ -11,6 +11,8 @@ load_dotenv()
 class Settings:
     database_url: str = os.getenv("DATABASE_URL", "sqlite:///./promptlens.db")
     openai_api_key: str | None = os.getenv("OPENAI_API_KEY") or None
+    # Model that grades `llm_judge` cases (needs OPENAI_API_KEY; those cases stay unscored without it)
+    judge_model: str = os.getenv("JUDGE_MODEL", "gpt-4o-mini")
     # Ollama on the Pi listens on localhost only; reach it through an SSH tunnel:
     #   ssh -N -L 11434:localhost:11434 mandiragutta@100.76.224.106
     ollama_url: str = os.getenv("OLLAMA_URL", "http://localhost:11434")
