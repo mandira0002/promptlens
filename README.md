@@ -85,11 +85,31 @@ metrics off; the key files must still exist, since Compose mounts them.
 To revoke it: delete the `promptlens-docker` line from `~/.ssh/authorized_keys` on the Pi, then
 `rm ~/.ssh/promptlens_pi ~/.ssh/promptlens_pi.pub ~/.ssh/promptlens_pi_known_hosts` on your machine.
 
-## Results: Raspberry Pi 3B+, qwen2.5:0.5b, `edge-basics` suite (10 cases, model warm)
+## Test suites
 
-| Passed | Avg score | p50 latency | p95 latency | Tokens/s | Cost | Pi CPU avg | Pi temp peak | Pi mem peak |
+| Suite | Cases | What it checks | Scoring |
+|---|---|---|---|
+| `edge-basics` | 20 | sentiment and ticket classification, yes/no facts, log-to-JSON, one-sentence answers | exact match, JSON fields, keywords |
+| `extraction-json` | 20 | pull fields from short emails, receipts, tickets and logs into JSON | JSON with per-field credit (types must match) |
+| `grounded-qa` | 20 | answer only from a short passage | keywords; 4 open answers use the LLM judge |
+
+`llm_judge` cases are graded by a cloud model (`JUDGE_MODEL`, default `gpt-4o-mini`) when `OPENAI_API_KEY`
+is set. Without a key they are left unscored and excluded from averages.
+
+## Results: Raspberry Pi 3B+, qwen2.5:0.5b (60 prompts, Pi metrics on)
+
+| Suite | Passed | Avg score | p50 latency | p95 latency | Tokens/s | Pi CPU avg | Pi temp peak | Pi mem peak |
 |---|---|---|---|---|---|---|---|---|
-| 8/10 | 0.80 | 2.2 s | 6.2 s | 7.0 | $0 | 95 % | 76.3 °C | 835 / 905 MB |
+| edge-basics | 16/20 | 0.83 | 2.2 s | 6.2 s | 7.4 | 95 % | 69.3 °C | 850 MB |
+| extraction-json | 12/20 | 0.77 | 10.1 s | 11.6 s | 4.7 | 99 % | 81.1 °C | 866 MB |
+| grounded-qa | 15/16 scored | 0.94 | 6.3 s | 10.9 s | 4.8 | 99 % | 82.7 °C | 871 MB |
 
-A cold start adds about 24 s to load the model. Misses: it classified a shipping ticket as "billing", and answered
-"Yes" to "Is water boiling at 50 °C at sea level?". SoC temperature rose steadily from 68 °C to 76 °C over the run.
+Cost is $0 for every on-device run. Findings:
+
+- **Grounded answers are the strength** (0.94): when the facts are in the prompt, the 0.5B model rarely misses.
+- **JSON extraction is the weak spot** (0.77): it nearly always returns valid JSON, but often writes numbers as
+  strings (`"41"` instead of `41`) and sometimes copies the wrong span (`"plan": "Subscription plan Pro"`).
+- **Yes/no facts are unreliable:** it answered "Yes" to both "Is water boiling at 50 °C at sea level?" and
+  "Does a week have eight days?", and "Yes" to whether a warranty that excludes water damage covers it.
+- **Heat:** sustained load pushes the SoC past 80 °C, well above the ~60 °C point where the Pi 3B+ starts
+  throttling. The runner waits for the Pi to cool below 70 °C between suites; a heatsink or fan is recommended.
