@@ -1,6 +1,6 @@
 # PromptLens
 
-[![CI](https://github.com/mandira0002/promptlens/actions/workflows/ci.yml/badge.svg?branch=mvp-core)](https://github.com/mandira0002/promptlens/actions/workflows/ci.yml)
+[![CI](https://github.com/mandira0002/promptlens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mandira0002/promptlens/actions/workflows/ci.yml)
 
 Benchmark cloud LLMs against small on-device models (Raspberry Pi) on quality, latency and cost.
 
