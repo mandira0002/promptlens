@@ -4,7 +4,9 @@
 
 Benchmark cloud LLMs against small on-device models (Raspberry Pi) on quality, latency and cost.
 
-![PromptLens dashboard: qwen2.5:0.5b on a Raspberry Pi 3B+](docs/dashboard.png)
+![PromptLens demo: Pi vs cloud scores, Pi temperature, and one question both models answered](docs/demo/promptlens-demo.gif)
+
+▶️ **[Watch the full 90-second demo (MP4)](docs/demo/promptlens-demo.mp4)** · [dashboard screenshot](docs/dashboard.png)
 
 **Status:** in active development (target: January 2027).
 
