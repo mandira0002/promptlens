@@ -1,7 +1,7 @@
 """Record the PromptLens demo walkthrough.
 
 Needs the API on localhost:8765 with runs 1-3 (edge-basics, extraction-json, grounded-qa; Pi + gpt-4o-mini),
-`pip install playwright  playwright install ffmpeg`, and Google Chrome. Usage: python record_demo.py OUT_DIR
+`pip install playwright && playwright install ffmpeg`, and Google Chrome. Usage: python record_demo.py OUT_DIR
 Then: ffmpeg -i OUT_DIR/*.webm -c:v libx264 -crf 26 -pix_fmt yuv420p promptlens-demo.mp4
 """
 import sys, time
